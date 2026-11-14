@@ -1,0 +1,35 @@
+{
+  "input_file": "dataset_v1.csv",
+  "output_file": "processed_v1.csv",
+  "split_ratios": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  },
+  "lag_minutes": [
+    1,
+    5,
+    15,
+    30
+  ],
+  "rolling_mean_windows": [
+    5,
+    15
+  ],
+  "rolling_std_windows": [
+    15
+  ],
+  "rows_dropped_for_warmup": 240,
+  "final_row_count": 80280,
+  "split_counts": {
+    "train": 56192,
+    "test": 12048,
+    "val": 12040
+  },
+  "clean_report": {
+    "duplicates_removed": 0,
+    "missing_interval_gaps_by_scenario": {},
+    "range_violations": {},
+    "outliers_flagged": 0
+  }
+}

@@ -1,0 +1,4 @@
+pandas
+pymysql
+SQLAlchemy>=2.0
+pytest

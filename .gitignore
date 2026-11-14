@@ -1,2 +1,30 @@
+# Environments
+venv/
 .venv/
+__pycache__/
+*.pyc
+.pytest_cache/
 
+# Editor/lock artifacts
+.~lock.*#
+
+# Generated data (reproducible by running the scripts in README.md)
+dataset_v1.csv
+dataset_v2.csv
+processed_v1.csv
+dataset_export.csv
+phase3_results.csv
+phase4_results.csv
+phase9_*.csv
+digital_twin_state.json
+
+# Trained model artifacts (large binaries -- regenerate with training/train_models.py)
+models/*.joblib
+models/*.json
+
+# Keep the folder structure even though its contents are ignored
+!models/.gitkeep
+
+# Demo/scratch scripts you made while learning -- keep if you want, ignored by default
+optimizer_demo.py
+whatif_demo.py
