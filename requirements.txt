@@ -2,3 +2,11 @@ pandas
 pymysql
 SQLAlchemy>=2.0
 pytest
+fastapi
+uvicorn[standard]
+httpx
+xgboost
+joblib
+scikit-learn
+numpy
+prometheus-client

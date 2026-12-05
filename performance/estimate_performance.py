@@ -56,7 +56,12 @@ def evaluate_configuration(offered_traffic_mbps, bandwidth_mbps, upfs, capacity_
         offered_load_percent = 0.0
         capacity_use_percent = 0.0
 
-    estimated_latency_ms = 10 + max(0, offered_load_percent - 70) * 0.5
+    # M/M/1 queueing delay -- see simulator.py's simulate_hour() for the
+    # full citation; kept identical here since this function must stay
+    # consistent with that one (same physics, different entry point).
+    BASELINE_SERVICE_TIME_MS = 5.0
+    rho = min(offered_load_percent / 100, 0.999)
+    estimated_latency_ms = BASELINE_SERVICE_TIME_MS / (1 - rho)
 
     if offered_traffic_mbps > 0:
         unserved_demand_percent = (

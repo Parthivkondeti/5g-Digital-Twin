@@ -106,8 +106,19 @@ def simulate_hour(users, bandwidth_mbps, upfs):
         offered_load_percent = 0.0
         capacity_use_percent = 0.0
 
-    # Simplified estimate; this is not measured network latency.
-    estimated_latency_ms = 10 + max(0, offered_load_percent - 70) * 0.5
+    # M/M/1 queueing delay: T = Ts / (1 - rho) -- the standard theoretical
+    # mean sojourn time for a single-server queue with Poisson arrivals
+    # and exponential service times (see e.g. Columbia EE6761 "Analysis
+    # of Networks", Northeastern CSG150 queueing theory lecture notes).
+    # This replaces an earlier ad-hoc linear formula with a real, citable
+    # result: latency rises asymptotically, not linearly, as utilization
+    # (rho) approaches 1 -- which is what real queueing systems actually
+    # do. BASELINE_SERVICE_TIME_MS is still an assumed constant, not a
+    # measured value -- same honesty caveat as before, just a better-
+    # justified shape for how it scales with load.
+    BASELINE_SERVICE_TIME_MS = 5.0
+    rho = min(offered_load_percent / 100, 0.999)  # capped just under 1: M/M/1 is only defined for rho<1 (a stable queue); at/beyond 1 the queue is unstable and packet_loss_percent below is the correct signal, not latency
+    estimated_latency_ms = BASELINE_SERVICE_TIME_MS / (1 - rho)
 
     if offered_traffic_mbps > 0:
         unserved_demand_percent = (

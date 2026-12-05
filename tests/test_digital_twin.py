@@ -50,6 +50,32 @@ def test_twin_matches_simulator_across_multiple_configs(twin):
         assert state.packet_loss_percent == pytest.approx(expected["packet_loss_percent"], abs=0.01)
 
 
+def test_observe_real_traffic_is_tagged_and_has_no_user_count(twin):
+    """Real-data observations must be distinguishable from synthetic
+    simulator ones, and must never invent a user count."""
+    state = twin.observe_real_traffic(
+        traffic_mbps=4500, bandwidth_mbps=10000, upfs=5, source_label="telecom_italia_grid42"
+    )
+    assert state.source == "real_data:telecom_italia_grid42"
+    assert state.users is None
+    assert state.traffic_gbps == pytest.approx(4.5)
+    assert state in twin.history  # it IS an observed state, just a real one
+
+
+def test_observe_real_traffic_uses_same_equations_as_simulator(twin):
+    """A real traffic figure run through observe_real_traffic() must
+    match evaluate_configuration() called directly with the same
+    numbers -- same physics, different entry point."""
+    from performance.estimate_performance import evaluate_configuration
+
+    traffic_mbps, bandwidth_mbps, upfs = 4500, 10000, 5
+    expected = evaluate_configuration(traffic_mbps, bandwidth_mbps, upfs)
+
+    state = twin.observe_real_traffic(traffic_mbps, bandwidth_mbps, upfs)
+    assert state.throughput_gbps * 1000 == pytest.approx(expected["throughput_mbps"], abs=0.1)
+    assert state.latency_ms == pytest.approx(expected["estimated_latency_ms"], abs=0.01)
+
+
 def test_scenario_never_touches_observed_history(twin):
     """Step 3's core requirement: running a what-if must not change
     self.history or self.latest()."""

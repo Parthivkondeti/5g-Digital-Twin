@@ -96,6 +96,42 @@ class DigitalTwin:
         self._save()
         return state
 
+    def observe_real_traffic(self, traffic_mbps, bandwidth_mbps, upfs, timestamp=None,
+                              source_label="real_data"):
+        """Observe a new state from a REAL measured traffic figure, not a
+        synthetic user count. Real datasets (e.g. a captured cellular
+        traffic trace) give you demand directly -- forcing that through
+        the users -> traffic formula (users * TRAFFIC_PER_USER_MBPS)
+        would mean pretending the real measurement came from that
+        formula, which it didn't. This reuses evaluate_configuration()
+        (same capacity/latency/packet-loss equations as everywhere else)
+        starting from the real traffic figure directly.
+
+        users is recorded as None -- a real trace generally doesn't tell
+        you a user count, and inventing one would misrepresent the data.
+        source is tagged "real_data:<label>" so it's never confused with
+        a synthetic "simulator" observation when reading history back.
+        """
+        perf = evaluate_configuration(traffic_mbps, bandwidth_mbps, upfs)
+        state = VirtualState(
+            version=self._next_version,
+            timestamp=timestamp or datetime.now(timezone.utc).isoformat(),
+            source=f"real_data:{source_label}",
+            users=None,
+            upf_instances=upfs,
+            bandwidth_gbps=round(bandwidth_mbps / 1000, 3),
+            traffic_gbps=round(perf["offered_traffic_mbps"] / 1000, 4),
+            throughput_gbps=round(perf["throughput_mbps"] / 1000, 4),
+            latency_ms=perf["estimated_latency_ms"],
+            packet_loss_percent=perf["packet_loss_percent"],
+            unserved_demand_percent=perf["unserved_demand_percent"],
+            capacity_use_percent=perf["capacity_use_percent"],
+        )
+        self._next_version += 1
+        self.history.append(state)
+        self._save()
+        return state
+
     def latest(self):
         """The latest OBSERVED state. Never a scenario or forecast."""
         if not self.history:

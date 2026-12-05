@@ -1,0 +1,10 @@
+# Scrapes the backend's real /metrics endpoint (see api/main.py) -- not a
+# placeholder. Dashboards reading this data are Phase 17's job, not built
+# yet; the data itself is genuine as of Phase 15.
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: "digital-twin-backend"
+    static_configs:
+      - targets: ["backend:8000"]
