@@ -11,9 +11,6 @@ services:
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     volumes:
       - mysql_data:/var/lib/mysql
-      # db/schema.sql's own CREATE DATABASE/CREATE USER lines are
-      # redundant with the MYSQL_* env vars above, but harmless --
-      # it also creates the actual tables, which the env vars don't.
       - ./db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
@@ -32,8 +29,6 @@ services:
       mysql:
         condition: service_healthy
     volumes:
-      # Generated artifacts, not baked into the image -- a student's own
-      # trained models/dataset are used without rebuilding the image.
       - ./models:/app/models
       - ./dataset_v1.csv:/app/dataset_v1.csv:ro
       - ./processed_v1.csv:/app/processed_v1.csv:ro
@@ -77,6 +72,9 @@ services:
       - "3001:3000"
     volumes:
       - grafana_data:/var/lib/grafana
+      - ./docker/grafana/provisioning:/etc/grafana/provisioning:ro
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
     depends_on:
       - prometheus
 
