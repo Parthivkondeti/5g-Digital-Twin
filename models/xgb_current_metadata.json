@@ -1,0 +1,75 @@
+{
+  "model_version": "xgb_v3",
+  "trained_at_utc": "2026-12-08T02:02:46.157414+00:00",
+  "input_file": "processed_v1.csv",
+  "training_period": {
+    "train_start": "2026-12-08T02:32:00+00:00",
+    "train_end": "2026-12-12T23:35:00+00:00",
+    "test_start": "2026-12-14T00:41:00+00:00",
+    "test_end": "2026-12-15T01:46:00+00:00"
+  },
+  "hyperparameters": {
+    "n_estimators": 300,
+    "max_depth": 6,
+    "learning_rate": 0.05,
+    "objective": "reg:squarederror",
+    "random_state": 42,
+    "tuned": false
+  },
+  "numeric_features": [
+    "users",
+    "upf_instances",
+    "bandwidth_gbps",
+    "traffic_lag_1",
+    "traffic_lag_5",
+    "traffic_lag_15",
+    "traffic_lag_30",
+    "traffic_mean_5",
+    "traffic_mean_15",
+    "traffic_std_15",
+    "user_growth_rate",
+    "hour_of_day",
+    "day_of_week",
+    "is_weekend"
+  ],
+  "categorical_features": [
+    "scenario"
+  ],
+  "target": "target_traffic_gbps_t_plus_15m",
+  "metrics": {
+    "baseline_last_value": {
+      "train": {
+        "mae": 0.08823395679100227,
+        "rmse": 0.17744637761967968,
+        "n": 56192
+      },
+      "val": {
+        "mae": 0.10026495016611296,
+        "rmse": 0.20447411225643328,
+        "n": 12040
+      },
+      "test": {
+        "mae": 0.10024485391766268,
+        "rmse": 0.20653581447943262,
+        "n": 12048
+      }
+    },
+    "xgboost": {
+      "train": {
+        "mae": 0.01942749222175161,
+        "rmse": 0.031185264621359076,
+        "n": 56192
+      },
+      "val": {
+        "mae": 0.023445096644996805,
+        "rmse": 0.04695858044569673,
+        "n": 12040
+      },
+      "test": {
+        "mae": 0.02347675059460707,
+        "rmse": 0.044482321574736826,
+        "n": 12048
+      }
+    }
+  }
+}

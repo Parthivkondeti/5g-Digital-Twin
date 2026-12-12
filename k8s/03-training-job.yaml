@@ -1,0 +1,43 @@
+# Runs Phases 6-9 (build dataset -> preprocess -> train -> estimate
+# performance) as a one-shot Kubernetes Job, writing every output into the
+# shared `digital-twin-artifacts` PVC. Run this once (or on every retrain)
+# BEFORE the backend Deployment is scaled up for the first time -- the
+# backend's /api/v1/predictions and /api/v1/models endpoints need
+# processed_v1.csv and models/model_registry.json to already exist.
+#
+#   kubectl apply -f k8s/03-training-job.yaml
+#   kubectl wait --for=condition=complete job/digital-twin-training -n digital-twin --timeout=10m
+#
+# Uses the same backend image as the API server (it already contains every
+# phase's code) and simply overrides the container's command.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: digital-twin-training
+  namespace: digital-twin
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: train
+          image: digital-twin-backend:latest
+          imagePullPolicy: IfNotPresent
+          workingDir: /app
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -e
+              mkdir -p /app/artifacts/models
+              python3 dataset/build_dataset.py --days 7 --seed 42 --out /app/artifacts/dataset_v1.csv
+              python3 preprocessing/preprocess.py --in /app/artifacts/dataset_v1.csv --out /app/artifacts/processed_v1.csv
+              python3 training/train_models.py --in /app/artifacts/processed_v1.csv --models-dir /app/artifacts/models
+              python3 performance/estimate_performance.py --in /app/artifacts/processed_v1.csv --models-dir /app/artifacts/models --split test
+              echo "training pipeline complete"
+          volumeMounts:
+            - name: artifacts
+              mountPath: /app/artifacts
+      volumes:
+        - name: artifacts
+          persistentVolumeClaim: { claimName: digital-twin-artifacts }

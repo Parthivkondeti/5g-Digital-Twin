@@ -1,13 +1,19 @@
 name: CI
 
+# Phase 18 — Continuous Integration.
+# Runs the full backend test suite and the frontend production build on
+# every push and pull request, and sanity-builds both Docker images, so a
+# broken change can never reach main unnoticed.
+
 on:
   push:
-    branches: [master, main]
+    branches: [main]
   pull_request:
-    branches: [master, main]
+    branches: [main]
 
 jobs:
   backend-tests:
+    name: Backend tests (pytest)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,32 +22,38 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: "pip"
 
-      - name: Install backend dependencies
+      - name: Install dependencies
         run: pip install -r requirements.txt
 
       - name: Run test suite
         run: pytest tests/ -v
 
   frontend-build:
+    name: Frontend build (Vite)
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Node
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
 
-      - name: Install frontend dependencies
-        working-directory: frontend
+      - name: Install dependencies
         run: npm install
 
-      - name: Build frontend
-        working-directory: frontend
+      - name: Build production bundle
         run: npm run build
 
   docker-build:
+    name: Docker image build check
     runs-on: ubuntu-latest
     needs: [backend-tests, frontend-build]
     steps:
@@ -51,8 +63,4 @@ jobs:
         run: docker build -f Dockerfile.backend -t digital-twin-backend:ci .
 
       - name: Build frontend image
-        run: docker build -f frontend/Dockerfile -t digital-twin-frontend:ci ./frontend
-
-      # Images are built and verified here, not pushed to a registry or
-      # auto-deployed -- Plan.txt's own Phase 18 note: automated deployment
-      # needs a runner, registry and credentials beyond this project's scope.
+        run: docker build -t digital-twin-frontend:ci ./frontend

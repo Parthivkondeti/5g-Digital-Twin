@@ -1,0 +1,98 @@
+{
+  "title": "Digital Twin — Network & Optimization",
+  "uid": "digital-twin-network",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Packet loss (%)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": { "defaults": { "unit": "percent", "thresholds": {
+        "mode": "absolute",
+        "steps": [
+          { "color": "green", "value": null },
+          { "color": "orange", "value": 5 },
+          { "color": "red", "value": 20 }
+        ]
+      } }, "overrides": [] },
+      "targets": [
+        { "expr": "digital_twin_network_packet_loss_percent", "legendFormat": "packet loss", "refId": "A" }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Estimated latency (ms)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": { "defaults": { "unit": "ms" }, "overrides": [] },
+      "targets": [
+        { "expr": "digital_twin_network_latency_ms", "legendFormat": "latency", "refId": "A" }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Throughput (Gbps)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        { "expr": "digital_twin_network_throughput_gbps", "legendFormat": "throughput", "refId": "A" }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Active UPF instances (observed)",
+      "type": "stat",
+      "gridPos": { "h": 8, "w": 6, "x": 0, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        { "expr": "digital_twin_network_upf_instances", "refId": "A" }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Optimizer-recommended UPFs",
+      "type": "stat",
+      "gridPos": { "h": 8, "w": 6, "x": 6, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        { "expr": "digital_twin_optimizer_recommended_upfs", "refId": "A" }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Last optimization feasible?",
+      "type": "stat",
+      "gridPos": { "h": 8, "w": 6, "x": 12, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "type": "value", "options": { "0": { "text": "INFEASIBLE", "color": "red" }, "1": { "text": "FEASIBLE", "color": "green" } } }
+          ]
+        },
+        "overrides": []
+      },
+      "targets": [
+        { "expr": "digital_twin_optimizer_feasible", "refId": "A" }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Observed vs. recommended UPFs (gap = provisioning headroom needed)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 6, "x": 18, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        { "expr": "digital_twin_network_upf_instances", "legendFormat": "observed", "refId": "A" },
+        { "expr": "digital_twin_optimizer_recommended_upfs", "legendFormat": "recommended", "refId": "B" }
+      ]
+    }
+  ]
+}

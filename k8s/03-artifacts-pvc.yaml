@@ -1,0 +1,16 @@
+# Shared storage for generated artifacts: dataset CSVs, trained models,
+# the digital twin's persisted state, and the last optimization result.
+# Mounted by both the training Job (03-training-job.yaml, which writes it)
+# and the backend Deployment (04-backend.yaml, which reads it) -- this is
+# what decouples "retrain the model" from "rebuild the backend image",
+# the same separation of concerns docker-compose achieved with bind mounts.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: digital-twin-artifacts
+  namespace: digital-twin
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi

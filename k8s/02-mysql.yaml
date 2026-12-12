@@ -1,0 +1,82 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mysql-data
+  namespace: digital-twin
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 2Gi
+---
+# db/schema.sql itself, mounted read-only -- same file the project already
+# ships, not a copy maintained separately. Regenerate this ConfigMap with
+# `kubectl create configmap mysql-schema --from-file=db/schema.sql -o yaml
+# --dry-run=client -n digital-twin` if schema.sql ever changes.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mysql-schema
+  namespace: digital-twin
+data:
+  schema.sql: |
+    -- Placeholder. Regenerate this ConfigMap from the real file before
+    -- applying (see k8s/README.md "Apply" step 1):
+    --   kubectl create configmap mysql-schema --from-file=schema.sql=db/schema.sql \
+    --     -n digital-twin --dry-run=client -o yaml > k8s/02a-mysql-schema-generated.yaml
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql
+  namespace: digital-twin
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate  # a single ReadWriteOnce volume can't support a rolling update
+  selector:
+    matchLabels: { app: mysql }
+  template:
+    metadata:
+      labels: { app: mysql }
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.0
+          ports:
+            - containerPort: 3306
+          envFrom:
+            - secretRef: { name: mysql-secret }
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/mysql
+            - name: schema
+              mountPath: /docker-entrypoint-initdb.d
+          readinessProbe:
+            exec:
+              command: ["mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$(MYSQL_ROOT_PASSWORD)"]
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 10
+          livenessProbe:
+            exec:
+              command: ["mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$(MYSQL_ROOT_PASSWORD)"]
+            initialDelaySeconds: 30
+            periodSeconds: 20
+      volumes:
+        - name: data
+          persistentVolumeClaim: { claimName: mysql-data }
+        - name: schema
+          configMap: { name: mysql-schema }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql
+  namespace: digital-twin
+spec:
+  selector: { app: mysql }
+  ports:
+    - port: 3306
+      targetPort: 3306

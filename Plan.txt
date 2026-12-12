@@ -1,0 +1,2943 @@
+AI-Driven Digital Twin for 5G Network Resource Optimization
+
+Complete final-year CSE major project blueprint · JNTUH · Ericsson-oriented · ML + Computer Networks + DevOps
+
+This is the master plan for building your project from an empty laptop to a working, tested, deployed application that you can demonstrate in your final-year presentation and discuss confidently in an Ericsson interview.
+
+I'll cover the architecture, operating system, exact tech stack, dataset, ML models, database, APIs, code structure, implementation phases, testing, deployment, team allocation, and final demonstration.
+
+One important principle: we will build a working, measurable system first, then add complexity. We won't try to implement an entire commercial 5G network, and we won't add technologies just to make the resume look longer.
+
+1. Finalized project definition
+Project title
+
+AI-Driven Digital Twin for 5G Network Resource Optimization
+
+Problem statement
+
+5G networks experience changing traffic demand throughout the day. If network resources are insufficient, latency and congestion can increase. If too many resources are allocated, computing capacity is wasted.
+
+Traditional threshold-based management often reacts after a condition crosses a limit. This project explores whether machine learning and a Digital Twin can predict future network demand, simulate alternative resource configurations, and recommend a more efficient configuration before a change is made to the live network.
+
+What your system will do
+
+1. Monitor a network
+
+Generate or collect traffic, latency, throughput, CPU, packet loss, user counts, and resource utilization.
+
+2. Predict future behavior
+
+Train ML models to forecast network traffic and estimate future performance.
+
+3. Run a Digital Twin
+
+Maintain a virtual network state and simulate changes without touching a live telecom network.
+
+4. Optimize resources
+
+Compare configurations and recommend a resource allocation that balances latency, capacity, and resource cost.
+
+5. Visualize and deploy
+
+Show network state, predictions, simulations, and recommendations in a web dashboard, with monitoring and containerized deployment.
+
+What this project is—and isn't
+
+It is a software-based research prototype of a 5G network Digital Twin.
+
+It uses a controlled network model and, optionally, an emulated network for more realistic measurements.
+
+It uses ML for prediction, simulation for evaluating possible outcomes, and optimization for selecting configurations.
+
+It does not claim to be a complete 3GPP-compliant 5G core or a production Ericsson network.
+
+That scope is realistic for a CSE major project and still gives you substantial technical depth.
+
+2. Final technology stack
+
+These are the technologies I recommend committing to before development begins.
+
+Layer
+
+	
+
+Final choice
+
+	
+
+Purpose
+
+
+
+
+Operating system
+
+	
+
+Ubuntu 24.04 LTS
+
+	
+
+Main development environment
+
+
+
+
+Programming
+
+	
+
+Python 3.12
+
+	
+
+Simulator, ML, backend
+
+
+
+
+Frontend
+
+	
+
+React + TypeScript + Vite
+
+	
+
+Interactive web application
+
+
+
+
+Styling
+
+	
+
+Tailwind CSS
+
+	
+
+Consistent, polished UI
+
+
+
+
+Charts
+
+	
+
+Plotly.js or Recharts
+
+	
+
+Traffic and performance charts
+
+
+
+
+Backend
+
+	
+
+FastAPI
+
+	
+
+REST API
+
+
+
+
+Data validation
+
+	
+
+Pydantic
+
+	
+
+Validate API requests and responses
+
+
+
+
+Data processing
+
+	
+
+pandas, NumPy
+
+	
+
+Clean and transform data
+
+
+
+
+Network model
+
+	
+
+Python-based discrete/time-step simulator
+
+	
+
+Simulate network behavior
+
+
+
+
+Network emulation
+
+	
+
+Mininet, Linux networking
+
+	
+
+Optional realistic network experiments
+
+
+
+
+5G reference
+
+	
+
+3GPP architecture concepts
+
+	
+
+Model AMF, SMF, UPF and related behavior
+
+
+
+
+Primary ML model
+
+	
+
+XGBoost regression
+
+	
+
+Traffic forecasting
+
+
+
+
+Baseline model
+
+	
+
+Moving average / seasonal naive
+
+	
+
+Establish a fair comparison
+
+
+
+
+Optional ML model
+
+	
+
+LSTM using PyTorch
+
+	
+
+Advanced forecasting comparison
+
+
+
+
+Performance model
+
+	
+
+XGBoost regression or calibrated equations
+
+	
+
+Estimate latency/resource utilization
+
+
+
+
+Optimization
+
+	
+
+SciPy optimization or OR-Tools
+
+	
+
+Select resource configuration
+
+
+
+
+Database
+
+	
+
+MySQL Community Edition
+
+	
+
+Store metrics, predictions and scenarios
+
+
+
+
+ORM
+
+	
+
+SQLAlchemy
+
+	
+
+Database access from Python
+
+
+
+
+Database migrations
+
+	
+
+Alembic
+
+	
+
+Manage schema changes
+
+
+
+
+Testing
+
+	
+
+pytest + HTTPX
+
+	
+
+Test logic and APIs
+
+
+
+
+Frontend testing
+
+	
+
+Vitest
+
+	
+
+Test frontend logic
+
+
+
+
+Containers
+
+	
+
+Docker Engine + Docker Compose
+
+	
+
+Package and run services
+
+
+
+
+Orchestration
+
+	
+
+Kubernetes + Minikube
+
+	
+
+Local cluster deployment
+
+
+
+
+Metrics
+
+	
+
+Prometheus
+
+	
+
+Collect system/application metrics
+
+
+
+
+Dashboards
+
+	
+
+Grafana OSS
+
+	
+
+Monitor application and services
+
+
+
+
+CI/CD
+
+	
+
+GitHub Actions
+
+	
+
+Automated testing and builds
+
+
+
+
+Source control
+
+	
+
+Git + GitHub
+
+	
+
+Collaboration and version control
+
+
+
+
+API documentation
+
+	
+
+FastAPI Swagger UI
+
+	
+
+Explore and test API endpoints
+
+Recommended development strategy: Python simulator → MySQL → ML → Digital Twin → optimizer → API → UI → Docker → Kubernetes → monitoring and CI/CD.
+
+Do not install every component on day one.
+
+3. Operating system and hardware
+3.1 Which operating system should you use?
+
+Primary: Ubuntu 24.04 LTS
+
+Recommended
+
+Use it for Python, Linux networking, Mininet, Docker, Kubernetes and monitoring. It reduces friction when working with networking tools that expect a Linux environment.
+
+Alternative: Windows 11 + Ubuntu through WSL2
+
+This works well for React, Python, MySQL and much of the application. However, Mininet and some low-level network-emulation features can require a native Linux installation or a separate Linux VM.
+
+You do not need to erase Windows from your computer. You can use Windows for normal work and a Linux environment for development.
+
+3.2 Hardware requirements
+
+Resource
+
+	
+
+Minimum
+
+	
+
+Recommended
+
+
+
+
+CPU
+
+	
+
+4 cores
+
+	
+
+6–8 cores
+
+
+
+
+RAM
+
+	
+
+16 GB
+
+	
+
+32 GB
+
+
+
+
+Storage
+
+	
+
+50 GB free
+
+	
+
+100–150 GB free SSD
+
+
+
+
+GPU
+
+	
+
+Not required
+
+	
+
+Not required
+
+
+
+
+Internet
+
+	
+
+Needed for setup
+
+	
+
+Stable connection
+
+
+
+
+Dedicated server
+
+	
+
+Not required
+
+	
+
+Optional
+
+XGBoost, the simulator and a small LSTM can all run on CPU. A GPU is unnecessary for the first version.
+
+If you have only 8 GB RAM, begin with the Python simulator and ML pipeline. Avoid running Kubernetes, Grafana and multiple containers simultaneously until you have more memory or another machine.
+
+3.3 Install the development tools
+
+Install these in order:
+
+Ubuntu 24.04 LTS.
+
+Git and VS Code.
+
+Python 3.12 and a virtual environment.
+
+Node.js LTS and npm.
+
+MySQL Community Server.
+
+Docker Engine and Docker Compose.
+
+Mininet, if you're implementing network emulation.
+
+Minikube and kubectl, once containerization works.
+
+Use the official installation instructions for each tool, and pin the versions that you successfully test. Do not blindly install every package with sudo pip.
+
+4. Final architecture
+
+The architecture should separate the network simulator, the ML model, the Digital Twin, the optimizer, and the user interface.
+
+React + TypeScript dashboard
+
+Network overview · predictions · what-if scenarios · recommendations
+
+FastAPI backend
+
+Validation · authentication if needed · business logic · REST APIs
+
+ML service
+
+Traffic forecast and performance prediction
+
+Digital Twin
+
+Virtual network state and scenario engine
+
+Optimizer
+
+Resource allocation under constraints
+
+MySQL
+
+Historical metrics, forecasts and results
+
+Network simulation and metric generation
+
+Controlled Python model; optional Mininet emulation
+
+Deployment and operations: Docker Compose → Kubernetes · Prometheus · Grafana · GitHub Actions
+
+One important design decision: the simulator is the source of controlled experimental data. The Digital Twin maintains a state representation and evaluates scenarios using a calibrated model. The ML service predicts future demand and performance. The optimizer searches for a good resource allocation.
+
+These are related components, but they are not the same thing.
+
+5. Define the exact scope before coding
+
+To keep this achievable, finalize the following requirements.
+
+Core features — mandatory
+
+Generate repeatable network traffic scenarios.
+
+Store network measurements in MySQL.
+
+Train and evaluate an ML traffic forecasting model.
+
+Maintain a virtual network state.
+
+Simulate changes in user demand, bandwidth and available UPF capacity.
+
+Compare at least three resource configurations.
+
+Recommend a configuration based on explicit constraints.
+
+Display actual, predicted and simulated values in the UI.
+
+Run automated tests and provide a reproducible setup.
+
+Advanced features — only after the core works
+
+LSTM forecasting comparison.
+
+Mininet-based network emulation.
+
+Kubernetes deployment.
+
+Prometheus and Grafana monitoring.
+
+GitHub Actions CI/CD.
+
+Open5GS integration as a stretch goal.
+
+Do not make actual Open5GS integration a prerequisite for success. A complete 5G core adds a significant amount of configuration and troubleshooting, and is not necessary to demonstrate the core research question.
+
+6. The complete implementation plan
+
+The plan below contains 20 phases. The phases are presented in development order, but some tasks can run in parallel.
+
+Phase 1 — Problem definition and research
+Duration: 3–5 days
+Step 1: Write the problem statement
+
+Define the problem as resource allocation under changing network demand.
+
+Step 2: Set measurable objectives
+
+Your system should answer these questions:
+
+Can we forecast future traffic better than a simple baseline?
+
+Can the Digital Twin estimate network performance under changed conditions?
+
+Can the optimizer choose a configuration that meets performance constraints?
+
+Does the recommended configuration improve performance compared with a baseline allocation policy?
+
+Step 3: Define the evaluation criteria
+
+Use:
+
+MAE and RMSE for traffic forecasting.
+
+Latency and packet loss for network performance.
+
+CPU/resource utilization for efficiency.
+
+Resource count or a defined cost score for allocation efficiency.
+
+Scenario runtime for simulation performance.
+
+Step 4: Read the relevant documentation
+
+Start with:
+
+5G System architecture and AMF, SMF and UPF roles.
+
+Mininet documentation.
+
+XGBoost regression documentation.
+
+FastAPI and MySQL documentation.
+
+Introductory network Digital Twin literature.
+
+Deliverables
+
+Problem statement.
+
+Objectives.
+
+System architecture.
+
+Initial literature review.
+
+Evaluation plan.
+
+Phase 2 — Repository and development setup
+Duration: 2–3 days
+
+Create one Git repository with a clear structure.
+
+5g-digital-twin/
+├── backend/
+│   ├── app/
+│   └── tests/
+├── frontend/
+├── simulator/
+│   ├── traffic_generator.py
+│   ├── network_model.py
+│   ├── metrics.py
+│   └── scenarios.py
+├── digital_twin/
+│   ├── state.py
+│   ├── sync.py
+│   └── engine.py
+├── ml/
+│   ├── data_preprocessing.py
+│   ├── features.py
+│   ├── train_traffic.py
+│   ├── evaluate.py
+│   └── models/
+├── optimizer/
+│   ├── objective.py
+│   └── allocation.py
+├── database/
+│   ├── schema.sql
+│   └── migrations/
+├── monitoring/
+├── deployment/
+│   ├── docker/
+│   └── kubernetes/
+├── data/
+│   ├── raw/
+│   ├── processed/
+│   └── README.md
+├── docs/
+├── tests/
+├── .gitignore
+├── .env.example
+├── README.md
+└── requirements.txt
+Implementation steps
+
+Initialize Git.
+
+Create a Python virtual environment.
+
+Install the initial Python dependencies.
+
+Create the React app.
+
+Start a local MySQL database.
+
+Create a .env.example file.
+
+Confirm that the backend can connect to MySQL.
+
+Add a basic CI workflow later, after tests exist.
+
+Never commit database passwords, API secrets or other credentials to GitHub.
+
+Deliverable
+
+A clean repository with a working frontend shell, backend shell and database connection.
+
+Phase 3 — Build the network model
+Duration: 1–2 weeks
+
+This phase creates the environment that produces measurable network behavior.
+
+Step 1: Model the important components
+
+Use a simplified logical topology:
+
+Users / UE
+     |
+    RAN
+     |
+    AMF
+     |
+    SMF
+     |
+   UPF pool
+     |
+Data network / server
+
+This represents the major roles, not a complete 5G protocol implementation. In an actual 5G system, AMF, SMF and UPF interactions are more complex than this diagram suggests.
+
+Step 2: Implement traffic generation
+
+Generate several demand patterns:
+
+Low and stable demand.
+
+Daily or periodic demand.
+
+Gradual increases.
+
+Sudden traffic bursts.
+
+Congestion scenarios.
+
+Changes in available bandwidth.
+
+Use a configurable random seed so that experiments are reproducible.
+
+Step 3: Model network capacity
+
+For the first version, define a per-UPF service capacity in Gbps. This is a simulation parameter, not a universal real-world UPF capacity.
+
+For example, configure each virtual UPF with a capacity of 3 Gbps. You can then test how the system behaves with one, two, three or more UPFs.
+
+Step 4: Define performance equations
+
+The simulator needs a consistent way to estimate behavior. For example:
+
+Total capacity = number of UPFs × configured per-UPF capacity.
+
+Utilization = offered traffic / total capacity.
+
+Effective throughput cannot exceed the modeled capacity or available bandwidth.
+
+Latency rises as the system approaches saturation.
+
+Packet loss can increase when offered demand exceeds the modeled service capacity.
+
+These relationships should be calibrated or validated against actual emulator measurements where possible. Do not invent realistic-looking numbers and present them as measured telecom performance.
+
+Step 5: Write automated tests
+
+Test:
+
+Zero or low demand.
+
+Normal demand.
+
+Demand near capacity.
+
+Demand above capacity.
+
+One UPF versus multiple UPFs.
+
+Repeatability with the same random seed.
+
+Deliverable
+
+A command-line simulator that can generate network measurements for a configurable duration and load.
+
+Phase 4 — Add network emulation with Mininet
+Duration: 1–2 weeks · Optional for the first milestone
+
+A Python simulator is enough to start. Mininet can provide a more realistic networking component later.
+
+Step 1: Create a small virtual topology
+
+For example:
+
+Host A ──┐
+Host B ──┼── Switch ── Server
+Host C ──┘
+Step 2: Configure network conditions
+
+Use Mininet and Linux traffic-control facilities to vary:
+
+bandwidth,
+
+delay,
+
+packet loss,
+
+topology,
+
+number of traffic sources.
+
+Step 3: Generate and measure traffic
+
+Use suitable Linux networking tools such as iperf3 and ping to collect throughput and latency measurements.
+
+Step 4: Export metrics
+
+Convert the measurements into the same schema used by your Python simulator.
+
+Deliverable
+
+An optional emulation data source that can be used to check whether the assumptions of the Python model are reasonable.
+
+Important: Mininet emulates network behavior; it does not automatically give you a complete 5G network. Keep the distinction clear in your report.
+
+Phase 5 — Build the MySQL data pipeline
+Duration: 4–6 days
+
+Create a repeatable path from simulation to storage.
+
+Simulator
+    ↓
+Metric collector
+    ↓
+Data validation
+    ↓
+MySQL
+    ↓
+Dataset export
+Suggested database tables
+
+Table
+
+	
+
+Purpose
+
+
+
+
+network_metrics
+
+	
+
+Time-series measurements
+
+
+
+
+simulation_runs
+
+	
+
+Simulation configuration and metadata
+
+
+
+
+scenarios
+
+	
+
+What-if scenario definitions
+
+
+
+
+predictions
+
+	
+
+ML forecasts and model version
+
+
+
+
+optimization_runs
+
+	
+
+Candidate configurations and scores
+
+
+
+
+recommendations
+
+	
+
+Selected configurations and explanations
+
+
+
+
+model_registry
+
+	
+
+Model version, training data and metrics
+
+Example metrics schema
+CREATE TABLE network_metrics (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    timestamp DATETIME(3) NOT NULL,
+    run_id VARCHAR(64) NOT NULL,
+    users INT NOT NULL,
+    active_sessions INT NOT NULL,
+    offered_traffic_gbps DOUBLE NOT NULL,
+    throughput_gbps DOUBLE NOT NULL,
+    bandwidth_gbps DOUBLE NOT NULL,
+    latency_ms DOUBLE NOT NULL,
+    packet_loss_pct DOUBLE NOT NULL,
+    cpu_percent DOUBLE NOT NULL,
+    memory_percent DOUBLE NOT NULL,
+    upf_instances INT NOT NULL
+);
+
+Add indexes on timestamp and run_id once the schema is stable.
+
+Data rules
+
+Use one consistent time zone, preferably UTC in storage.
+
+Define units in column names or metadata.
+
+Validate numeric ranges.
+
+Keep missing values distinct from genuine zero values.
+
+Store the simulation configuration with each run.
+
+Use parameterized SQL or SQLAlchemy, not string concatenation for queries.
+
+Deliverable
+
+You can execute a simulation, save its metrics, retrieve them from MySQL, and export a CSV for ML training.
+
+Phase 6 — Dataset design and preparation
+Duration: 1 week
+
+Your dataset must support the prediction task you actually want to solve.
+
+Recommended strategy: hybrid dataset
+
+Use three types of data:
+
+Public traffic data: helps you study real temporal patterns, if a dataset with a suitable license and compatible measurements is available.
+
+Synthetic simulator data: supplies controlled scenarios and labels for your model.
+
+Emulation measurements: provide an independent check against network behavior, if you implement Mininet.
+
+Do not blindly combine incompatible datasets. For example, one dataset may record bytes per five minutes while another records throughput per second. Align the sampling interval and units before combining them.
+
+Minimum feature schema
+
+Feature
+
+	
+
+Meaning
+
+
+
+
+timestamp
+
+	
+
+Measurement time
+
+
+
+
+users
+
+	
+
+Number of active users
+
+
+
+
+active_sessions
+
+	
+
+Active sessions
+
+
+
+
+traffic_gbps
+
+	
+
+Current offered traffic
+
+
+
+
+bandwidth_gbps
+
+	
+
+Available bandwidth
+
+
+
+
+cpu_percent
+
+	
+
+CPU utilization
+
+
+
+
+memory_percent
+
+	
+
+Memory utilization
+
+
+
+
+latency_ms
+
+	
+
+Measured or modeled latency
+
+
+
+
+packet_loss_pct
+
+	
+
+Packet loss percentage
+
+
+
+
+upf_instances
+
+	
+
+Number of active virtual UPFs
+
+Create prediction labels
+
+For a 15-minute forecasting task sampled every minute:
+
+Features at time t use information available at or before t.
+
+The target is traffic at t+15 minutes.
+
+Formally:
+
+y
+t
+	​
+
+=traffic
+t+15
+	​
+
+
+This is essential: the model must not see information from the future when predicting the future.
+
+How much data?
+
+Start with several days of simulated time at one-minute intervals. Expand toward tens of thousands of records and multiple scenarios as needed. Larger datasets are not automatically better; variation and correct labels matter more than row count.
+
+Deliverable
+
+A versioned dataset with documented features, units, sampling interval, source and license.
+
+Phase 7 — Data preprocessing and feature engineering
+Duration: 3–5 days
+
+Use pandas and NumPy.
+
+Step 1: Clean the dataset
+
+Remove duplicate observations.
+
+Check timestamps and missing intervals.
+
+Validate units and numeric ranges.
+
+Investigate outliers rather than automatically deleting them.
+
+Sort by timestamp before creating time-series features.
+
+Step 2: Create time features
+hour_of_day
+day_of_week
+is_weekend
+Step 3: Create lag features
+
+For one-minute observations:
+
+traffic_lag_1
+traffic_lag_5
+traffic_lag_15
+traffic_lag_30
+traffic_mean_5
+traffic_mean_15
+traffic_std_15
+user_growth_rate
+
+These features describe recent traffic behavior.
+
+Step 4: Split chronologically
+
+For example:
+
+First 70%: training.
+
+Next 15%: validation.
+
+Final 15%: testing.
+
+Do not randomly shuffle time-series observations across these sets. Fit scalers and other learned preprocessing steps on training data only.
+
+Deliverable
+
+A repeatable preprocessing script that creates model-ready features without data leakage.
+
+Phase 8 — Train and evaluate the ML models
+Duration: 1–2 weeks
+
+This phase is a major part of your research contribution.
+
+Model 1: Seasonal naive or moving-average baseline
+
+Before using complex ML, predict traffic using a simple historical method.
+
+Examples:
+
+The last observed traffic value.
+
+The mean of the last 15 minutes.
+
+Traffic at the same time in the previous day, if sufficient history exists.
+
+This tells you whether ML is actually adding value.
+
+Model 2: XGBoost regression — primary model
+
+XGBoost is a good initial choice because it handles nonlinear relationships in tabular data and generally works well on a CPU.
+
+Inputs: lagged traffic, recent averages, users, sessions and time features.
+
+Target: traffic 15 minutes into the future.
+
+Example:
+
+from xgboost import XGBRegressor
+
+model = XGBRegressor(
+    n_estimators=300,
+    max_depth=6,
+    learning_rate=0.05,
+    objective="reg:squarederror",
+    random_state=42,
+)
+
+model.fit(X_train, y_train)
+
+Treat these as initial hyperparameters, not guaranteed optimal settings. Tune them using the validation set.
+
+Model 3: LSTM — optional advanced comparison
+
+An LSTM receives a sequence of observations rather than a single engineered feature row.
+
+For example:
+
+Previous 60 minutes
+         ↓
+        LSTM
+         ↓
+Traffic 15 minutes ahead
+
+Use PyTorch if you have enough time. Normalize inputs using training data, use chronological sequences, and compare against XGBoost on the same test period.
+
+An LSTM is not automatically better than XGBoost. Keep it only if it adds useful experimental evidence.
+
+Evaluate with
+MAE=
+n
+1
+	​
+
+i=1
+∑
+n
+	​
+
+∣y
+i
+	​
+
+−
+y
+^
+	​
+
+i
+	​
+
+∣
+RMSE=
+n
+1
+	​
+
+i=1
+∑
+n
+	​
+
+(y
+i
+	​
+
+−
+y
+^
+	​
+
+i
+	​
+
+)
+2
+	​
+
+
+Use MAPE only when the actual target values are safely away from zero; otherwise it can be misleading.
+
+Model selection
+
+Select the best model based on validation performance, then report final results on the untouched test period.
+
+Save:
+
+trained model,
+
+feature names and ordering,
+
+preprocessing configuration,
+
+training period,
+
+evaluation metrics,
+
+model version.
+
+Deliverable
+
+A reproducible forecasting model with a baseline comparison and honest test results.
+
+Phase 9 — Predict future network performance
+Duration: 4–6 days
+
+Traffic forecasting alone is not sufficient for the final project. The twin also needs a way to estimate the effect of future demand.
+
+There are two valid approaches.
+
+Approach A: Calibrated performance equations
+
+Use the simulator's capacity, queueing assumptions and congestion rules to estimate latency and resource usage.
+
+Advantages:
+
+Easy to explain.
+
+Easy to debug.
+
+Works with limited training data.
+
+Limitations:
+
+- Accuracy depends on how realistic the equations are.
+
+Approach B: Train a performance regression model
+
+Train another XGBoost model to estimate latency from features such as:
+
+predicted_traffic
+bandwidth
+users
+upf_instances
+cpu_percent
+
+The training labels must come from measured or simulated outcomes.
+
+Do not train a model to predict latency from values that are themselves calculated using the exact latency equation, then claim that this proves real-world accuracy. That only shows consistency with the simulator.
+
+Recommended choice
+
+Start with calibrated equations for the first version. Add a learned latency model if you have enough meaningful data and can evaluate it independently.
+
+Deliverable
+
+Given a future traffic estimate and a candidate resource configuration, the system can estimate the expected performance.
+
+Phase 10 — Implement the Digital Twin
+Duration: 1–2 weeks
+
+This is where the previous modules become a coherent system.
+
+Step 1: Define the virtual state
+
+For example:
+
+{
+  "timestamp": "2026-10-11T14:30:00Z",
+  "users": 10000,
+  "traffic_gbps": 5.2,
+  "bandwidth_gbps": 10.0,
+  "upf_instances": 3,
+  "cpu_percent": 58.0,
+  "latency_ms": 18.0
+}
+
+The values here are illustrative, not actual Ericsson measurements.
+
+Step 2: Implement state synchronization
+
+The twin should update from a new simulator observation or a new recorded network state.
+
+Maintain:
+
+latest observed state,
+
+timestamp of the observation,
+
+source of the data,
+
+state version,
+
+any prediction associated with that version.
+
+Step 3: Implement scenario isolation
+
+When a user runs a scenario, copy the current state into a separate simulation context. Do not overwrite the observed baseline.
+
+This allows you to compare:
+
+observed state,
+
+forecast state,
+
+scenario A,
+
+scenario B,
+
+optimized scenario.
+
+Step 4: Validate the twin
+
+Feed the twin known simulator states and compare its predicted outputs with the simulator's measured outputs.
+
+Deliverable
+
+A virtual representation that can be updated, queried, and used to evaluate alternative scenarios independently.
+
+Phase 11 — Build the what-if simulation engine
+Duration: 4–7 days
+
+This should be one of the most visible features in your project.
+
+Supported scenario parameters
+
+Change the number of users.
+
+Increase or decrease traffic.
+
+Reduce available bandwidth.
+
+Add or remove a UPF.
+
+Change the assumed capacity per UPF.
+
+Apply a temporary traffic burst.
+
+Scenario execution flow
+User selects scenario
+        ↓
+Copy current twin state
+        ↓
+Apply hypothetical changes
+        ↓
+Forecast future traffic
+        ↓
+Evaluate network performance
+        ↓
+Calculate resource utilization
+        ↓
+Save scenario results
+        ↓
+Display comparison
+Example
+
+Baseline:
+
+Users: 10,000
+UPFs: 3
+
+Scenario:
+
+Users: +50%
+Bandwidth: -20%
+
+The system computes the new state and evaluates the resulting performance.
+
+The exact latency, CPU and throughput values must come from your implemented model or measurements. Do not hardcode a desired result into the dashboard.
+
+Deliverable
+
+A user can run multiple scenarios without modifying the baseline state and compare the results side by side.
+
+Phase 12 — Implement the optimization engine
+Duration: 1 week
+
+The optimizer should find a configuration that satisfies performance requirements without using unnecessary resources.
+
+Decision variables
+
+Start with a small set:
+
+number of UPFs,
+
+traffic distribution across UPFs,
+
+optionally the available bandwidth assigned to each path.
+
+Objective function
+
+A simple weighted objective is:
+
+J=αL+βC+γP
+
+where:
+
+L = predicted latency.
+
+C = resource cost, such as the number of active UPFs.
+
+P = penalty for violating constraints.
+
+α,β,γ = weights selected and documented by you.
+
+The optimizer minimizes J.
+
+Constraints
+
+For example:
+
+latency below the chosen target,
+
+CPU utilization below the configured limit,
+
+sufficient aggregate capacity,
+
+number of UPFs within allowed bounds.
+
+These are prototype requirements that you define, not universal 5G standards.
+
+Initial optimization algorithm
+
+You do not need deep reinforcement learning.
+
+For a small number of candidate configurations, enumerate them all:
+
+Try 1 UPF
+Try 2 UPFs
+Try 3 UPFs
+Try 4 UPFs
+Try 5 UPFs
+       ↓
+Evaluate each candidate
+       ↓
+Discard invalid candidates
+       ↓
+Choose lowest-cost feasible candidate
+
+This is transparent, reproducible and easy to explain in a viva.
+
+Later, OR-Tools or SciPy can handle more complex decisions.
+
+Critical validation rule
+
+After selecting a configuration, rerun it through the simulator and verify that it meets the constraints. If no candidate is feasible, return "no feasible configuration found" instead of inventing a recommendation.
+
+Deliverable
+
+A resource recommendation accompanied by the tested alternatives, objective score, constraints and expected outcome.
+
+Phase 13 — Develop the FastAPI backend
+Duration: 4–6 days
+
+Use FastAPI to connect the frontend to the simulator, Digital Twin, ML models, optimizer and MySQL.
+
+Suggested endpoints
+
+Method
+
+	
+
+Endpoint
+
+	
+
+Purpose
+
+
+
+
+GET
+
+	
+
+/api/v1/health
+
+	
+
+Health check
+
+
+
+
+GET
+
+	
+
+/api/v1/network/current
+
+	
+
+Current network state
+
+
+
+
+GET
+
+	
+
+/api/v1/metrics
+
+	
+
+Historical metrics
+
+
+
+
+POST
+
+	
+
+/api/v1/predictions
+
+	
+
+Generate a forecast
+
+
+
+
+POST
+
+	
+
+/api/v1/scenarios
+
+	
+
+Run a what-if simulation
+
+
+
+
+GET
+
+	
+
+/api/v1/scenarios/{id}
+
+	
+
+Retrieve scenario results
+
+
+
+
+POST
+
+	
+
+/api/v1/optimizations
+
+	
+
+Optimize resource allocation
+
+
+
+
+GET
+
+	
+
+/api/v1/recommendations
+
+	
+
+Retrieve recommendations
+
+
+
+
+GET
+
+	
+
+/api/v1/models
+
+	
+
+Model versions and evaluation metrics
+
+Example request
+{
+  "users_multiplier": 1.5,
+  "bandwidth_multiplier": 0.8,
+  "upf_instances": 3,
+  "forecast_horizon_minutes": 15
+}
+Backend rules
+
+Validate inputs with Pydantic.
+
+Return clear errors for invalid scenarios.
+
+Use SQLAlchemy and parameterized database access.
+
+Record model versions and scenario inputs.
+
+Keep long-running simulation tasks from blocking unrelated API requests.
+
+Add authentication if the application will be exposed beyond a trusted local demo.
+
+Deliverable
+
+A tested API that allows any compatible frontend to use the project.
+
+Phase 14 — Build the React dashboard
+Duration: 1–2 weeks
+
+The frontend should be polished, but its values must always come from the backend.
+
+Screen 1: Network overview
+
+Display:
+
+active users,
+
+offered traffic,
+
+throughput,
+
+latency,
+
+packet loss,
+
+CPU and memory utilization,
+
+active UPFs.
+
+Use a consistent unit system and distinguish measured values from predicted ones.
+
+Screen 2: Network topology
+
+Display the simplified topology and resource states.
+
+For example:
+
+Users → RAN → AMF → SMF → UPF pool → Data network
+
+Allow the user to inspect individual virtual UPFs.
+
+Screen 3: Traffic forecast
+
+Show a time-series chart containing:
+
+historical traffic,
+
+forecast traffic,
+
+a marker at the forecast start,
+
+optionally a prediction interval if the model supports one.
+
+Screen 4: What-if simulator
+
+Provide controls for:
+
+user multiplier,
+
+traffic multiplier,
+
+bandwidth multiplier,
+
+UPF count,
+
+forecast horizon.
+
+The run button should call the API and show loading, error and result states.
+
+Screen 5: Optimization results
+
+Show a comparison table of candidate configurations.
+
+Candidate
+
+	
+
+Latency
+
+	
+
+CPU
+
+	
+
+Resources
+
+	
+
+Feasible?
+
+
+
+
+Configuration A
+
+	
+
+Model output
+
+	
+
+Model output
+
+	
+
+Model output
+
+	
+
+Calculated
+
+
+
+
+Configuration B
+
+	
+
+Model output
+
+	
+
+Model output
+
+	
+
+Model output
+
+	
+
+Calculated
+
+
+
+
+Configuration C
+
+	
+
+Model output
+
+	
+
+Model output
+
+	
+
+Model output
+
+	
+
+Calculated
+
+Use actual results from the optimizer, not illustrative numbers.
+
+Deliverable
+
+A complete user interface through which an examiner can understand the system without opening a Python notebook.
+
+Phase 15 — Docker and local deployment
+Duration: 3–5 days
+
+First run the application using Docker Compose.
+
+Containerize
+
+React frontend.
+
+FastAPI backend.
+
+MySQL.
+
+Simulator/worker if separated.
+
+Prometheus.
+
+Grafana.
+
+The trained ML model can initially live inside the backend container. Split it into a separate service only if there is a practical reason.
+
+Implementation steps
+
+Write a Dockerfile for the backend.
+
+Write a Dockerfile for the frontend.
+
+Define MySQL initialization and persistent storage.
+
+Configure the services using Docker Compose.
+
+Add health checks and startup dependencies.
+
+Load environment variables from a local configuration file.
+
+Test startup from a clean environment.
+
+Verify that database data persists after containers restart.
+
+Deliverable
+
+A reproducible local deployment that another student can run using the repository instructions.
+
+Phase 16 — Kubernetes deployment
+Duration: 1 week
+
+Only begin this phase once Docker Compose works reliably.
+
+Use Minikube for local Kubernetes.
+
+Kubernetes resources
+
+Deployments for frontend, backend and worker services.
+
+Services for network access between components.
+
+ConfigMaps for non-secret configuration.
+
+Secrets for credentials.
+
+Resource requests and limits.
+
+Persistent storage for MySQL.
+
+Readiness and liveness probes.
+
+Database consideration
+
+For a college prototype, MySQL can run in Kubernetes using a StatefulSet and persistent volume, or it can run separately in a controlled development environment. Do not claim that a single local MySQL instance is a production-grade highly available database.
+
+Deliverable
+
+A locally deployable Kubernetes version with documented configuration and a successful end-to-end scenario.
+
+Phase 17 — Prometheus and Grafana
+Duration: 3–5 days
+
+Monitor the application and its infrastructure.
+
+Application metrics
+
+API request count.
+
+API error rate.
+
+API latency.
+
+Simulation execution time.
+
+Prediction execution time.
+
+Optimization execution time.
+
+Number of successful and failed scenarios.
+
+Infrastructure metrics
+
+CPU usage.
+
+Memory usage.
+
+Container status.
+
+Pod restarts.
+
+Database availability.
+
+Use an appropriate exporter or instrumentation library for each metric. Prometheus does not automatically discover every custom application metric.
+
+Dashboard panels
+
+Create:
+
+API health.
+
+Service resource usage.
+
+ML prediction latency.
+
+Scenario execution time.
+
+Error rate.
+
+Deliverable
+
+A working monitoring dashboard that provides evidence of system behavior during the demo.
+
+Phase 18 — CI/CD with GitHub Actions
+Duration: 3–5 days
+
+Build an automated workflow.
+
+Code pushed
+    ↓
+Install dependencies
+    ↓
+Run linting and tests
+    ↓
+Build frontend
+    ↓
+Build Docker images
+    ↓
+Run integration tests
+    ↓
+Publish artifacts if configured
+
+For a local Kubernetes deployment, you can initially build and test the images in CI without automatically deploying them. Automated deployment requires an appropriate runner, registry and credentials.
+
+Deliverable
+
+A successful pipeline that automatically verifies changes and prevents broken code from silently entering the main branch.
+
+Phase 19 — Testing and scientific validation
+Duration: 1–2 weeks
+
+This phase is mandatory. Without it, the project is a demonstration rather than a well-evaluated engineering study.
+
+A. ML evaluation
+
+Compare the baseline, XGBoost and optional LSTM on the same chronological test period.
+
+Report MAE and RMSE, and explain the forecast horizon and units.
+
+B. Digital Twin evaluation
+
+Compare predicted twin behavior with the simulator or emulator for scenarios not used to calibrate the model.
+
+Measure errors for:
+
+latency,
+
+throughput,
+
+CPU utilization,
+
+packet loss where available.
+
+C. Optimization evaluation
+
+Compare at least three strategies:
+
+Fixed resource allocation.
+
+Threshold-based scaling.
+
+Your predictive optimization method.
+
+Use identical traffic traces and the same resource constraints for each strategy.
+
+D. Performance evaluation
+
+Measure:
+
+simulation runtime,
+
+forecast runtime,
+
+optimization runtime,
+
+API response time,
+
+resource utilization.
+
+E. Robustness tests
+
+Test sudden bursts, missing observations, invalid inputs, zero traffic, saturation and situations where no feasible resource configuration exists.
+
+Deliverable
+
+A results table, graphs, test logs, documented limitations and a reproducible evaluation procedure.
+
+Phase 20 — Documentation and final demonstration
+Duration: 1 week
+
+Prepare:
+
+abstract,
+
+problem statement,
+
+literature survey,
+
+requirements specification,
+
+architecture diagrams,
+
+database schema,
+
+algorithm descriptions,
+
+implementation details,
+
+test cases,
+
+results,
+
+limitations,
+
+conclusion and future scope,
+
+installation guide,
+
+user manual.
+
+Final demo sequence
+
+Open the network dashboard.
+
+Show the current virtual network state.
+
+Display a forecast from the trained model.
+
+Increase the hypothetical number of users.
+
+Run a what-if simulation.
+
+Compare multiple resource configurations.
+
+Show the optimizer's recommendation and constraints.
+
+Verify the selected configuration in the simulator.
+
+Open Grafana to show system metrics.
+
+Explain the measured improvement compared with the baseline.
+
+Your strongest demo is a complete, repeatable experiment—not simply a beautiful UI.
+
+7. The complete ML and simulation design
+
+This section defines precisely what the ML models learn and how their predictions affect the Digital Twin.
+
+7.1 Model A — Traffic forecasting
+
+Primary model: XGBoost
+
+Required
+
+Task: supervised regression
+
+Input: Recent traffic, users, active sessions, time features and historical lags.
+
+Output: Traffic 15 minutes into the future.
+
+Baseline: Last-value or seasonal-naive prediction.
+
+Evaluation: MAE, RMSE, optionally MAPE when appropriate.
+
+The target is a continuous number, such as traffic in Gbps. This is a regression problem, not a classification problem.
+
+Train a model for a defined forecast horizon first. Add 30-minute and 60-minute forecasts only after the 15-minute forecast works reliably.
+
+7.2 Model B — Network performance estimation
+
+Use a calibrated simulator initially, or an XGBoost regressor trained on valid simulation/emulation measurements.
+
+Inputs: Predicted traffic, bandwidth, number of UPFs and other known network parameters.
+
+Outputs: Estimated latency and resource utilization under a candidate configuration.
+
+The model must be evaluated on scenarios that were held out from training. If it only predicts scenarios it has already seen, the evaluation will overstate its generalization.
+
+7.3 Model C — LSTM
+
+This is optional.
+
+An LSTM processes a sequence of measurements and can learn temporal patterns. It is useful as a comparison against XGBoost, but it introduces more work in preprocessing, sequence construction, tuning and evaluation.
+
+Decision: Finish and evaluate XGBoost first. Use an LSTM only if you have time to compare it fairly.
+
+7.4 Optimizer — Not another ML model
+
+The optimizer is a separate algorithm.
+
+It uses forecasts and performance estimates to choose resource allocations. For the initial project, candidate enumeration is sufficient. You do not need reinforcement learning or an LLM to solve this problem.
+
+Your system therefore has three distinct intelligence layers:
+
+Forecasting: What demand is likely to arrive?
+
+Performance modeling: What will happen under a given configuration?
+
+Optimization: Which feasible configuration has the best trade-off?
+
+8. Dataset acquisition and management
+
+The dataset deserves its own plan because it affects the validity of the entire project.
+
+8.1 Where the data comes from
+
+Source
+
+	
+
+Purpose
+
+	
+
+Required?
+
+
+
+
+Public mobile/network traffic dataset
+
+	
+
+Examine real traffic patterns
+
+	
+
+Recommended
+
+
+
+
+Python simulator
+
+	
+
+Generate controlled scenarios and labels
+
+	
+
+Yes
+
+
+
+
+Mininet measurements
+
+	
+
+Validate selected network assumptions
+
+	
+
+Optional
+
+
+
+
+Production Ericsson data
+
+	
+
+Real operational validation
+
+	
+
+Not required and generally unavailable to students
+
+Look for public datasets from academic network-traffic studies, mobile traffic forecasting research and network-performance benchmarks. Check the data dictionary, sampling frequency, license and whether the target is genuinely compatible with your prediction task before selecting one.
+
+Do not assume that every dataset labeled “5G” contains user counts, latency, CPU and UPF capacity together.
+
+8.2 What to store
+
+A complete observation should include, where available:
+
+timestamp
+scenario_id
+users
+active_sessions
+offered_traffic_gbps
+throughput_gbps
+bandwidth_gbps
+latency_ms
+packet_loss_pct
+cpu_percent
+memory_percent
+upf_instances
+source_type
+
+Use source_type to distinguish synthetic, public and emulated measurements.
+
+8.3 Dataset generation strategy
+
+Generate repeatable baseline traffic.
+
+Add periodic and bursty demand patterns.
+
+Vary the number of users.
+
+Vary available bandwidth.
+
+Vary the number of UPFs.
+
+Run the simulator and save every observation.
+
+Validate the data ranges and relationships.
+
+Export the dataset and record its version.
+
+Split by time or by held-out scenario, depending on the experiment.
+
+Train and evaluate the models.
+
+For optimization evaluation, hold out some scenario configurations entirely. This tests whether your system handles conditions beyond the exact configurations used to train its models.
+
+8.4 Important limitation
+
+A large synthetic dataset does not automatically prove that the model works on a real 5G network. Your conclusions should distinguish between:
+
+performance on synthetic simulations,
+
+performance on network emulation,
+
+and performance on real operational telecom data.
+
+If real telecom data is unavailable, say so explicitly in your report.
+
+9. MySQL database design
+
+Use MySQL Community Edition and SQLAlchemy.
+
+Here is a practical initial schema plan.
+
+Table
+
+	
+
+Important fields
+
+
+
+
+simulation_runs
+
+	
+
+run_id, start time, duration, seed, configuration
+
+
+
+
+network_metrics
+
+	
+
+timestamp, run ID, traffic, latency, CPU, bandwidth
+
+
+
+
+scenarios
+
+	
+
+scenario ID, baseline state, hypothetical changes
+
+
+
+
+predictions
+
+	
+
+model version, forecast time, target time, predicted traffic
+
+
+
+
+optimization_runs
+
+	
+
+objective weights, constraints, status
+
+
+
+
+optimization_candidates
+
+	
+
+candidate configuration, predicted metrics, feasibility, score
+
+
+
+
+recommendations
+
+	
+
+selected configuration, reason, expected outcome
+
+
+
+
+model_registry
+
+	
+
+model name, version, training data version, metrics
+
+Use foreign keys where appropriate, index frequently queried timestamps and IDs, and use transactions for related writes.
+
+Data integrity rules
+
+A prediction must reference its model version and forecast origin.
+
+A scenario must reference the baseline state it modifies.
+
+A recommendation must identify the candidates that were evaluated.
+
+An infeasible optimization must be recorded as infeasible, not as a successful recommendation.
+
+All timestamps must have documented time-zone semantics.
+
+These details make the system easier to debug and much easier to defend in a technical interview.
+
+10. API contract
+
+Keep the API versioned from the beginning.
+
+Endpoint
+
+	
+
+Input
+
+	
+
+Output
+
+
+
+
+GET /api/v1/health
+
+	
+
+None
+
+	
+
+Service status
+
+
+
+
+GET /api/v1/network/current
+
+	
+
+None
+
+	
+
+Latest observed state
+
+
+
+
+GET /api/v1/metrics
+
+	
+
+Time range and filters
+
+	
+
+Historical measurements
+
+
+
+
+POST /api/v1/predictions
+
+	
+
+Forecast horizon
+
+	
+
+Forecast and model version
+
+
+
+
+POST /api/v1/scenarios
+
+	
+
+Baseline ID and changes
+
+	
+
+Scenario ID
+
+
+
+
+GET /api/v1/scenarios/{id}
+
+	
+
+Scenario ID
+
+	
+
+Simulation results
+
+
+
+
+POST /api/v1/optimizations
+
+	
+
+Scenario ID and constraints
+
+	
+
+Candidate comparison
+
+
+
+
+GET /api/v1/recommendations
+
+	
+
+Optional scenario filter
+
+	
+
+Recommendations
+
+
+
+
+GET /api/v1/models
+
+	
+
+None
+
+	
+
+Available model versions and metrics
+
+The API should return explicit units and distinguish actual measurements from predictions and simulated estimates.
+
+11. Free software, licenses and actual costs
+
+Yes, you can build the complete core project using free software. However, “free to use” does not mean every tool is free under every organizational, distribution or hosted-service arrangement.
+
+Technology
+
+	
+
+Cost and licensing consideration
+
+
+
+
+Ubuntu, Python, Git
+
+	
+
+Free
+
+
+
+
+React, TypeScript, Vite
+
+	
+
+Free
+
+
+
+
+FastAPI, pandas, NumPy
+
+	
+
+Free/open source
+
+
+
+
+XGBoost, PyTorch
+
+	
+
+Free/open source
+
+
+
+
+Mininet
+
+	
+
+Free/open source
+
+
+
+
+MySQL Community Edition
+
+	
+
+Free edition; check its license and distribution conditions
+
+
+
+
+SQLAlchemy, Alembic
+
+	
+
+Free/open source
+
+
+
+
+SciPy, OR-Tools
+
+	
+
+Free/open source
+
+
+
+
+Docker Engine
+
+	
+
+Free to use; review terms for your environment
+
+
+
+
+Docker Desktop
+
+	
+
+Free for personal, educational and qualifying small-business use; some larger organizations must pay
+
+
+
+
+Kubernetes, Minikube
+
+	
+
+Free/open source
+
+
+
+
+Prometheus
+
+	
+
+Free/open source
+
+
+
+
+Grafana OSS
+
+	
+
+Free/open source
+
+
+
+
+GitHub Actions
+
+	
+
+Free within applicable plan quotas and limits
+
+
+
+
+AWS/Azure/GCP
+
+	
+
+Optional; cloud usage can incur charges
+
+For the safest zero-cost approach, run the project locally using Ubuntu, Docker Engine, MySQL Community Edition, Minikube and open-source tools. Do not depend on paid cloud services or paid model APIs.
+
+Also check the license of any public dataset, since a dataset may have separate reuse restrictions even when the software is free.
+
+12. Suggested six-month schedule
+
+For a team of three or four, this is a realistic planning target if everyone contributes consistently.
+
+Month 1
+
+Network model and data pipeline
+
+Set up the environment, implement the simulator, define the MySQL schema, generate initial data.
+
+Month 2
+
+Dataset and ML
+
+Prepare features, implement baselines, train XGBoost and evaluate forecasting.
+
+Month 3
+
+Digital Twin and performance model
+
+Implement state synchronization, scenario isolation and performance estimation.
+
+Month 4
+
+What-if simulation and optimization
+
+Implement candidate evaluation, constraints, recommendations and experiments.
+
+Month 5
+
+Backend, frontend and monitoring
+
+Build FastAPI endpoints, React dashboard, MySQL integration and observability.
+
+Month 6
+
+Deployment and final validation
+
+Docker, Kubernetes, CI/CD, integration tests, final report, demo and viva preparation.
+
+These are targets, not rigid deadlines. If you're working alone, prioritize the simulator, forecasting, Digital Twin, optimizer, API and a working dashboard. Kubernetes and LSTM can remain stretch goals.
+
+13. Team division
+
+For a four-person team:
+
+Person
+
+	
+
+Main responsibility
+
+	
+
+Key deliverables
+
+
+
+
+1
+
+	
+
+Networking and simulator
+
+	
+
+Network model, traffic generation, metric collection
+
+
+
+
+2
+
+	
+
+Data and ML
+
+	
+
+Dataset pipeline, XGBoost, evaluation, optional LSTM
+
+
+
+
+3
+
+	
+
+Digital Twin and optimization
+
+	
+
+State management, scenario engine, candidate selection
+
+
+
+
+4
+
+	
+
+Backend, UI and deployment
+
+	
+
+FastAPI, React, Docker, Kubernetes, monitoring
+
+All members should understand the overall architecture, how the data moves through it, and the evaluation results. One member should not be the only person who can run the final demo.
+
+14. Main risks and how to prevent them
+
+Risk: The project becomes too large.
+
+Mitigation: Finish the Python simulator and XGBoost pipeline before adding Mininet, Kubernetes or an actual 5G Core.
+
+Risk: Synthetic data produces misleading accuracy.
+
+Mitigation: Use time-based holdouts, independent scenarios and public or emulated data where available. State clearly what your results establish.
+
+Risk: The Digital Twin is just a dashboard.
+
+Mitigation: Implement a real state model, isolated scenario execution, a performance model and validation against simulator observations.
+
+Risk: The optimizer always recommends adding resources.
+
+Mitigation: Include a resource cost, feasibility constraints and a baseline policy. Return no feasible solution when appropriate.
+
+Risk: Too much time is spent on DevOps.
+
+Mitigation: Treat Docker, Kubernetes and CI/CD as deployment milestones after the application already works locally.
+
+15. Final acceptance checklist
+
+Before declaring the project complete, verify every core requirement.
+
+Project readiness
+
+0/20 complete
+
+Network and data
+
+Simulator generates repeatable scenarios
+Metrics are validated and stored in MySQL
+Dataset schema and source licenses are documented
+
+ML and Digital Twin
+
+Forecast model beats or is honestly compared with a baseline
+Test set is kept separate from training
+Digital Twin state can be updated and scenarios isolated
+Twin estimates are compared against simulator results
+
+Optimization
+
+Multiple candidate configurations are evaluated
+Constraints and resource costs are explicit
+Infeasible cases are handled correctly
+Recommended configuration is verified by simulation
+
+Application and deployment
+
+FastAPI exposes tested endpoints
+React dashboard displays backend results
+Docker Compose runs the application reproducibly
+Kubernetes deployment is tested if included
+Prometheus/Grafana and CI/CD work if included
+
+Academic submission
+
+Results are reproducible
+Limitations are documented
+Architecture and database diagrams are ready
+Report, presentation and demo are complete
+Reset checklist
+Copy checklist
+16. What makes this project resume-worthy?
+
+Your existing session-hijacking tool already demonstrates a security-focused project. This one can demonstrate a different set of capabilities: telecom networking, time-series ML, simulation, constrained optimization and cloud-native deployment.
+
+For your resume, use a description like this after you have implemented and measured the corresponding features:
+
+Writing
+
+AI-Driven Digital Twin for 5G Network Resource Optimization
+
+Tech stack: Python, XGBoost, FastAPI, React, TypeScript, MySQL, Docker, Kubernetes, Prometheus, Grafana.
+
+Developed a Digital Twin prototype for simulating 5G network demand and evaluating alternative resource configurations.
+Implemented ML-based traffic forecasting and compared model performance against a baseline using chronological test data.
+Built a what-if simulation and optimization engine to evaluate latency, capacity and resource-utilization trade-offs.
+Containerized the application and integrated monitoring and automated testing for reproducible deployment.
+
+Measured results: Add your actual forecast error, simulation accuracy, optimization improvement and runtime after testing.
+
+Do not claim production 5G deployment, real Ericsson integration or measured performance improvements that you have not achieved.
+
+My final recommendation
+
+Build in this order:
+
+Network simulator → MySQL dataset → XGBoost → Digital Twin → what-if engine → optimizer → FastAPI → React → Docker → Kubernetes → monitoring and CI/CD.
+
+The central contribution is not the number of technologies. It is whether you can demonstrate, with repeatable experiments, that predicting demand and testing resource configurations in a Digital Twin leads to better decisions than a simple baseline policy.
+
+That is the result worth aiming for in your JNTUH major project and your Ericsson-oriented portfolio.

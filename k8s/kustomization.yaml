@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: digital-twin
+resources:
+  - 00-namespace.yaml
+  - 01-secrets-config.yaml
+  - 02-mysql.yaml
+  - 03-artifacts-pvc.yaml
+  - 04-backend.yaml
+  - 05-frontend.yaml
+  - 06-prometheus.yaml
+  - 07-grafana.yaml
+# 03-training-job.yaml is intentionally NOT listed here -- it's a one-shot
+# Job you run once (or per retrain), not part of the standing stack. Apply
+# it explicitly: kubectl apply -f k8s/03-training-job.yaml

@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: digital-twin
+spec:
+  # Pinned to 1 replica on purpose: DigitalTwin persists its state to a
+  # single JSON file (STATE_FILE) on the shared PVC, with no locking.
+  # Two pods writing it concurrently would race and corrupt state, so this
+  # does NOT scale horizontally as written -- documented here rather than
+  # silently shipping a broken multi-replica config. Scaling out would need
+  # the twin's state moved into MySQL/Redis first.
+  replicas: 1
+  selector:
+    matchLabels: { app: backend }
+  template:
+    metadata:
+      labels: { app: backend }
+    spec:
+      containers:
+        - name: backend
+          image: digital-twin-backend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef: { name: backend-config }
+            - secretRef: { name: backend-secret }
+          volumeMounts:
+            - name: artifacts
+              mountPath: /app/artifacts
+          readinessProbe:
+            httpGet: { path: /api/v1/health, port: 8000 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /api/v1/health, port: 8000 }
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests: { cpu: "100m", memory: "256Mi" }
+            limits: { cpu: "500m", memory: "512Mi" }
+      volumes:
+        - name: artifacts
+          persistentVolumeClaim: { claimName: digital-twin-artifacts }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: digital-twin
+spec:
+  selector: { app: backend }
+  ports:
+    - port: 8000
+      targetPort: 8000

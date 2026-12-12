@@ -30,7 +30,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse
-from prometheus_client import Counter, Histogram, generate_latest, CONTENT_TYPE_LATEST
+from prometheus_client import Counter, Gauge, Histogram, generate_latest, CONTENT_TYPE_LATEST
 from sqlalchemy.exc import SQLAlchemyError
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -76,6 +76,39 @@ REQUEST_COUNT = Counter(
 REQUEST_LATENCY = Histogram(
     "digital_twin_api_request_duration_seconds", "Request duration in seconds", ["path"]
 )
+
+# --- Phase 17: domain-level gauges, not just generic HTTP instrumentation ---
+# These track the twin's actual network state and the optimizer's last
+# decision, so the Grafana dashboard can show "what is the network doing"
+# rather than only "how is the API performing."
+NETWORK_PACKET_LOSS_PERCENT = Gauge(
+    "digital_twin_network_packet_loss_percent", "Most recently observed/forecasted packet loss (%)"
+)
+NETWORK_LATENCY_MS = Gauge(
+    "digital_twin_network_latency_ms", "Most recently observed/forecasted estimated latency (ms)"
+)
+NETWORK_THROUGHPUT_GBPS = Gauge(
+    "digital_twin_network_throughput_gbps", "Most recently observed/forecasted throughput (Gbps)"
+)
+NETWORK_UPF_INSTANCES = Gauge(
+    "digital_twin_network_upf_instances", "Most recently observed UPF instance count"
+)
+OPTIMIZER_RECOMMENDED_UPFS = Gauge(
+    "digital_twin_optimizer_recommended_upfs", "UPF count recommended by the most recent optimization run"
+)
+OPTIMIZER_FEASIBLE = Gauge(
+    "digital_twin_optimizer_feasible", "1 if the most recent optimization run found a feasible configuration, else 0"
+)
+
+
+def _record_network_state(state) -> None:
+    """Push a NetworkState's fields into the domain gauges above. Called
+    from every endpoint that produces a fresh state (observe, predictions)
+    so the gauges always reflect the twin's latest known reading."""
+    NETWORK_PACKET_LOSS_PERCENT.set(state.packet_loss_percent)
+    NETWORK_LATENCY_MS.set(state.latency_ms)
+    NETWORK_THROUGHPUT_GBPS.set(state.throughput_gbps)
+    NETWORK_UPF_INSTANCES.set(state.upf_instances)
 
 
 @app.middleware("http")
@@ -145,6 +178,7 @@ async def network_observe(body: ObserveRequest, twin: DigitalTwin = Depends(get_
     way to seed the twin's first observed state over HTTP, matching
     twin.update_from_simulator() (Phase 10)."""
     state = twin.update_from_simulator(users=body.users, bandwidth_mbps=body.bandwidth_mbps, upfs=body.upfs)
+    _record_network_state(state)
     return state.to_dict()
 
 
@@ -219,6 +253,7 @@ async def predictions(body: PredictionRequest, twin: DigitalTwin = Depends(get_t
     if result is None:
         raise HTTPException(status_code=404, detail=f"No data found for scenario '{body.scenario}'")
     observed, forecast = result
+    _record_network_state(observed)
     return {"observed": observed.to_dict(), "forecast": forecast.to_dict()}
 
 
@@ -289,6 +324,9 @@ async def create_optimization(body: OptimizationRequest, twin: DigitalTwin = Dep
         "recommendation": result["recommendation"].__dict__ if result["recommendation"] else None,
         "all_candidates": [c.__dict__ for c in result["all_candidates"]],
     }
+    OPTIMIZER_FEASIBLE.set(1 if result["feasible"] else 0)
+    if result["recommendation"] is not None:
+        OPTIMIZER_RECOMMENDED_UPFS.set(result["recommendation"].upfs)
     Path(RECOMMENDATIONS_FILE).write_text(__import__("json").dumps(response, indent=2))
     return response
 

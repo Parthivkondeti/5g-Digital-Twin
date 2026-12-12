@@ -1,0 +1,4 @@
+strategy,avg_upfs_mean,avg_upfs_std,avg_latency_ms_mean,avg_latency_ms_std,avg_packet_loss_pct_mean,avg_packet_loss_pct_std,worst_packet_loss_pct_mean,worst_packet_loss_pct_std
+fixed_allocation,2.0,0.0,1805.404,6.664,21.632,0.018,92.6,0.0
+threshold_reactive,4.058,0.004,1138.708,1.386,2.56,0.007,17.12,0.701
+predictive_optimizer,4.066,0.005,1201.672,3.976,2.616,0.009,13.08,0.11

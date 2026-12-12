@@ -105,11 +105,42 @@ Already covered by the automated test suite (59 tests total,
 - UPF count cannot go negative when a what-if requests removing more
   than exist (`test_upf_delta_cannot_go_negative`)
 
+## F. Multi-seed statistical validation (closes a previously stated gap)
+
+Section C above reflected one dataset seed. `validation/multi_seed_validation.py`
+reruns the full pipeline — dataset build (Phase 6), preprocessing (Phase 7),
+XGBoost training (Phase 8), and the strategy comparison (Section C) — across
+5 independent random seeds (42, 7, 123, 2024, 99), each in an isolated
+scratch directory, and reports mean ± standard deviation per strategy
+instead of a single run's numbers.
+
+```bash
+python3 validation/multi_seed_validation.py --seeds 42 7 123 2024 99
+```
+
+| Strategy | Avg UPFs | Avg latency (ms) | Avg packet loss (%) | Worst-case loss (%) |
+|---|---|---|---|---|
+| Fixed allocation | 2.000 ± 0.000 | 1805.4 ± 6.7 | 21.632 ± 0.018 | 92.60 ± 0.00 |
+| Threshold-reactive | 4.058 ± 0.004 | 1138.7 ± 1.4 | 2.560 ± 0.007 | 17.12 ± 0.70 |
+| **Predictive (this project)** | 4.066 ± 0.005 | 1201.7 ± 4.0 | 2.616 ± 0.009 | **13.08 ± 0.11** |
+
+**Reading:** every strategy's standard deviation across 5 independently
+regenerated datasets is tiny relative to its mean (packet loss std ≤0.02
+percentage points) — the single-seed numbers in Section C were not a fluke
+of one lucky dataset draw; they reproduce consistently. The predictive
+optimizer's worst-case-loss advantage over threshold-reactive scaling
+(13.08% vs. 17.12% — wider than the single-run gap in Section C) holds up
+across every seed tested, while its average packet loss remains
+essentially tied with threshold-reactive, for the same reason given in
+Section C: synthetic traffic that's close to proportional to user count
+lets a one-step-behind reactive rule track demand almost as well as a
+forecast.
+
+Total wall time for all 5 seeds: ~34 seconds (~6.7s/seed) — cheap enough to
+rerun on every significant change to the simulator, dataset, or model.
+
 ## What this validation does *not* cover (stated plainly)
 
 - No comparison against a real operator's actual provisioning decisions
   (no such ground truth exists for this project)
-- No statistical significance testing across multiple random seeds for
-  the strategy comparison above — it reflects one real run, not an
-  averaged distribution
 - Real-world data validation is in progress (`live/`), not complete

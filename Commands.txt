@@ -1,0 +1,69 @@
+# ============================================
+# PRE-DEMO SETUP (run before professor arrives)
+# ============================================
+
+cd ~/5g-digital-twin
+
+# Start everything
+docker compose up -d
+
+# Wait ~20-30 seconds, then confirm all healthy
+docker compose ps
+
+# Seed the dashboard with dramatic real data (92.6% packet loss)
+curl -X POST http://localhost:8000/api/v1/network/observe -H "Content-Type: application/json" -d '{"users": 2651, "bandwidth_mbps": 10000, "upfs": 2}'
+
+# ============================================
+# URLS TO HAVE OPEN IN BROWSER TABS
+# ============================================
+# http://localhost:3000          <- Dashboard
+# http://localhost:8000/docs     <- API docs
+# http://localhost:3001          <- Grafana (login: admin / admin)
+# https://github.com/Parthivkondeti/5g-Digital-Twin/actions  <- CI pipeline
+
+
+# ============================================
+# DURING THE DEMO - TERMINAL COMMANDS
+# ============================================
+
+# If you ever need to re-seed dramatic data (e.g. after using Forecast tab,
+# which overwrites the Overview state) — run this again right before
+# showing Overview/Topology/Optimization:
+curl -X POST http://localhost:8000/api/v1/network/observe -H "Content-Type: application/json" -d '{"users": 2651, "bandwidth_mbps": 5000, "upfs": 2}'
+
+# Show the test suite passing (activate venv first if not already active)
+source venv/bin/activate
+python3 -m pytest tests/ -v
+
+# Show the validation report
+cat validation/VALIDATION_REPORT.md
+
+# Optional: re-run the live strategy comparison in front of them
+python3 validation/compare_optimization_strategies.py --in processed_v1.csv --models-dir models --scenario congestion --bandwidth-mbps 5000
+
+# Optional: re-run the performance benchmark
+python3 validation/benchmark_performance.py
+
+
+# ============================================
+# IF SOMETHING BREAKS MID-DEMO
+# ============================================
+
+# Check all containers are still healthy
+docker compose ps
+
+# See logs for a specific service if something looks wrong
+docker compose logs backend
+docker compose logs frontend
+docker compose logs grafana
+
+# Nuclear option: restart everything
+docker compose down
+docker compose up -d
+
+
+# ============================================
+# AFTER THE DEMO - SHUT DOWN CLEANLY
+# ============================================
+
+docker compose down
