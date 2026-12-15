@@ -29,6 +29,11 @@ preprocessing_config.json
 # validation/multi_seed_validation.py)
 validation/multi_seed_raw_per_run.csv
 
+# Downloaded real-world validation data (regenerate with
+# validation/real_world_validation.py -- it re-fetches from NAB on GitHub).
+# real_world_results.csv is the one tracked exception: small, real evidence.
+validation/real_world_data/
+
 # OS / editor noise
 .DS_Store
 .vscode/

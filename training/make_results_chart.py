@@ -53,9 +53,15 @@ def main():
     fig.subplots_adjust(wspace=0.32, bottom=0.16, top=0.86, left=0.08, right=0.97)
 
     # --- Panel 1: MAE comparison (bar chart) ---
+    prophet_path = ROOT / "training" / "prophet_results.csv"
     labels = ["Baseline\n(last value)", "XGBoost"]
     values = [base_metrics["mae"], xgb_metrics["mae"]]
     colors = [ORANGE, BLUE]
+    if prophet_path.exists():
+        prophet_mae = pd.read_csv(prophet_path)["test_mae"].iloc[0]
+        labels.insert(1, "Prophet\n(seasonality only)")
+        values.insert(1, prophet_mae)
+        colors.insert(1, "#ee7fac")  # categorical slot 5, magenta -- a 3rd distinct identity
     bars = ax1.bar(labels, values, color=colors, width=0.55, zorder=3)
     for bar, v in zip(bars, values):
         ax1.text(bar.get_x() + bar.get_width() / 2, v + 0.003, f"{v:.4f} Gbps",

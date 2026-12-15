@@ -1,0 +1,24 @@
+# Minimal, honestly-scoped Alertmanager config.
+#
+# This project has no real Slack webhook, email/SMTP account, or PagerDuty
+# key to wire in -- faking one would be a placeholder pretending to be a
+# real integration. Instead, the default receiver here just accepts and
+# tracks alerts (visible at http://localhost:9093), which is enough to prove
+# the pipeline -- Prometheus evaluates the rules in alert_rules.yml, fires
+# through to Alertmanager, Alertmanager groups/dedupes them -- end to end.
+#
+# To wire a real channel, replace the "default" receiver below with e.g.:
+#   receivers:
+#     - name: "default"
+#       slack_configs:
+#         - api_url: "https://hooks.slack.com/services/XXX/YYY/ZZZ"
+#           channel: "#network-alerts"
+route:
+  group_by: ["alertname"]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  receiver: "default"
+
+receivers:
+  - name: "default"

@@ -139,8 +139,104 @@ forecast.
 Total wall time for all 5 seeds: ~34 seconds (~6.7s/seed) — cheap enough to
 rerun on every significant change to the simulator, dataset, or model.
 
+## G. Real-world traffic validation (honest result, not a clean win)
+
+Run with `validation/real_world_validation.py`, which pulls two real, public
+AWS EC2 "NetworkIn" CloudWatch metrics (5-minute resolution, ~2-2.5 weeks
+each, real measured bytes-in on real servers) from the Numenta Anomaly
+Benchmark (NAB) corpus and asks a narrower question than the main results
+above: does this project's *modeling strategy* (lag/rolling-window features
+-> XGBoost, vs. a last-value naive baseline, on a chronological split) still
+beat the naive baseline on traffic no simulator ever touched?
+
+This does **not** retrain the project's actual production model -- that
+model's dominant feature is a synthetic "active users" count (~94% of its
+predictive signal, see README) that has no equivalent in external traffic
+data. It tests the same class of approach on real data instead.
+
+**Result: mixed, not a clean win.**
+
+| Series | Baseline MAE (log) | XGBoost MAE (log) | Change | Baseline MAE (raw) | XGBoost MAE (raw) | Change |
+|---|---|---|---|---|---|---|
+| `ec2_network_in_5abac7` | 1.1144 | 1.1652 | -4.6% (worse) | 103,365.5 | 56,346.2 | +45.5% (better) |
+| `ec2_network_in_257a54` | 0.0762 | 0.4538 | -495.4% (much worse) | 21,559.6 | 150,183.7 | -596.6% (much worse) |
+
+Both real series are extremely heavy-tailed (max/median ratios of roughly
+120,000x and 1,000x -- genuine anomaly bursts, which is the entire point of
+the NAB benchmark corpus). Raw-scale MAE is dominated by a handful of huge
+residuals around those spikes regardless of model quality, so we additionally
+report MAE in log1p space (the standard transform for this kind of traffic
+data), which is the more comparable number between runs.
+
+On the first series, XGBoost is essentially tied with the baseline in log
+space, while clearly ahead on raw MAE (less punished by the one huge spike).
+On the second series, XGBoost is worse on both metrics: that series is mostly
+flat at 5-minute resolution (baseline log-MAE of 0.0762 means consecutive
+readings barely move most of the time), so "assume nothing changes" is a hard
+baseline to beat, and a model trained on ~4,000 rows of a mostly-idle server
+with occasional unpredictable bursts has very little real signal to learn
+from.
+
+**Conclusion, stated plainly:** the large, consistent forecasting gains in
+Section A (75.5% MAE reduction) come from the synthetic simulator defining
+traffic as a near-linear function of a known, directly-observed `users`
+signal -- a genuinely easier problem than forecasting raw real-world network
+telemetry, where traffic is driven by causes the model never gets to see and
+behaves very differently depending on how idle vs. bursty the underlying
+server is. This is a real, disclosed limitation of generalizing this
+project's specific result to production telemetry, not evidence the method
+is broken -- the same lag + gradient-boosting approach is standard and
+effective in the traffic-forecasting literature given the richer feature
+sets (topology, historical seasonality at scale, multiple correlated series)
+that real deployments have and this quick validation does not.
+
+## H. Second forecasting model: Prophet (model exploration, not a default choice)
+
+Run with `training/train_prophet_model.py`. Fits Facebook Prophet as a
+second forecasting model and compares it against the same baseline and
+XGBoost numbers from Section A, on the same chronological test split.
+
+Because all 8 scenarios in `processed_v1.csv` share a single overlapping
+timestamp range (they are 8 parallel synthetic runs, not one sequential
+history), a single Prophet model fit on `ds -> y` across the whole file
+cannot work -- it has no way to tell 8 different traffic values at the same
+timestamp apart. The fair equivalent of XGBoost's one-hot `scenario`
+feature is one Prophet model per scenario, trained only on that scenario's
+own chronological train split; that is what this script does.
+
+| Model | Test MAE (Gbps) | vs. baseline |
+|---|---|---|
+| Baseline (last value) | 0.1002 | -- |
+| **Prophet** (per-scenario, daily seasonality only) | 0.1342 | **-33.9% (worse)** |
+| **XGBoost** (production model) | 0.0245 | **+75.5% (better)** |
+
+**Why Prophet loses to a naive baseline here, stated plainly:** Prophet is a
+pure univariate time-series model -- it only ever sees `(timestamp,
+traffic)` pairs and tries to learn a recurring daily pattern. It has no
+access to the `users` feature, which Section A's feature-importance
+analysis shows accounts for ~94% of XGBoost's predictive signal. In this
+synthetic dataset, traffic is a near-direct function of the *current*
+system state (how many users are active right now), not of what time of
+day it typically is -- so a model that only knows the time of day is
+structurally worse off than "assume nothing changed," which at least
+reflects the last known true state.
+
+This is a genuine, useful negative result, not a failed experiment: it is
+exactly the evidence that justifies choosing XGBoost (which can see
+instantaneous state) over a seasonality-only approach, rather than XGBoost
+having been picked by default. A fairer fight for Prophet would need
+`users` passed in as a Prophet "extra regressor" -- deliberately out of
+scope here, since the point of this comparison was to test the two
+model *families* most readers would expect to see explored (tree-based
+regression vs. classical time-series decomposition), not to re-engineer
+Prophet until it wins.
+
 ## What this validation does *not* cover (stated plainly)
 
 - No comparison against a real operator's actual provisioning decisions
   (no such ground truth exists for this project)
-- Real-world data validation is in progress (`live/`), not complete
+- Section G is a narrow, honest check of the modeling *strategy* against two
+  short real traffic series -- it is not a retrained, production-ready real-
+  world version of the forecaster, and its mixed result should be
+  represented as such (not quoted as "validated on real data" without the
+  caveat)

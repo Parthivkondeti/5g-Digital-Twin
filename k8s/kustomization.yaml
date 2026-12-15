@@ -10,6 +10,7 @@ resources:
   - 05-frontend.yaml
   - 06-prometheus.yaml
   - 07-grafana.yaml
+  - 08-alertmanager.yaml
 # 03-training-job.yaml is intentionally NOT listed here -- it's a one-shot
 # Job you run once (or per retrain), not part of the standing stack. Apply
 # it explicitly: kubectl apply -f k8s/03-training-job.yaml

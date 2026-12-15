@@ -1,0 +1,14 @@
+# kind runs each "node" as a Docker container -- without this config,
+# kubectl get nodes -o wide gives you an IP that is NOT reachable from your
+# host machine's browser, only from inside Docker's network. extraPortMappings
+# binds the NodePort ports this stack uses (frontend 30080, Grafana 30081)
+# straight onto localhost, so "Reach it" in README.md's step 4 actually works.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 30080
+      - containerPort: 30081
+        hostPort: 30081

@@ -10,3 +10,5 @@ joblib
 scikit-learn
 numpy
 prometheus-client
+matplotlib
+prophet

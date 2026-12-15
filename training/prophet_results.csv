@@ -1,0 +1,2 @@
+model,test_mae,test_rmse,baseline_mae,mae_improvement_pct_vs_baseline,n_test_rows
+prophet_per_scenario,0.1342,0.2881,0.1002,-33.89,12048

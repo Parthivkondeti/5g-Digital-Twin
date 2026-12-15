@@ -1,9 +1,10 @@
 # Phase 16: Kubernetes deployment
 
 Translates the `docker-compose.yml` stack (MySQL, backend, frontend,
-Prometheus, Grafana) into Kubernetes manifests, plus one addition Compose
-didn't need: a `Job` that runs the training pipeline (Phases 6-9) once into
-a shared `PersistentVolumeClaim`, so the backend Deployment and the
+Prometheus, Grafana, Alertmanager) into Kubernetes manifests, plus one
+addition Compose didn't need: a `Job` that runs the training pipeline
+(Phases 6-9) once into a shared `PersistentVolumeClaim`, so the backend
+Deployment and the
 training Job are decoupled -- retraining a model no longer requires
 rebuilding or restarting the API server.
 
@@ -14,24 +15,55 @@ ready to run, not as something that has been run.
 
 ## Prerequisites
 
-- A Kubernetes cluster. For local testing: [kind](https://kind.sigs.k8s.io/)
-  or [minikube](https://minikube.sigs.k8s.io/).
-- `kubectl`, and `kustomize` (or `kubectl apply -k`, which has it built in).
-- The backend and frontend images built locally and loaded into the
-  cluster's image store (kind: `kind load docker-image ...`; minikube:
-  build against `minikube docker-env`) -- these manifests use
-  `imagePullPolicy: IfNotPresent` and a `:latest` tag on purpose, assuming
-  a local image rather than a registry push.
+- Docker, already running (if you can run `docker compose up` for this
+  project, you have this).
+- `kubectl` and `kind` -- these steps use `kind` specifically (not
+  minikube), because `kind`'s nodes are plain Docker containers, which is
+  the lightest option and the one these exact commands are written for.
+
+Install both on Ubuntu/Debian (what this was written against):
+
+```bash
+# kubectl
+curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+chmod +x kubectl && sudo mv kubectl /usr/local/bin/
+
+# kind
+curl -Lo ./kind https://kind.sigs.k8s.io/dl/v0.23.0/kind-linux-amd64
+chmod +x ./kind && sudo mv ./kind /usr/local/bin/kind
+```
+
+(macOS: `brew install kubectl kind`. These two binaries could not be
+downloaded or run from the sandboxed environment that built these
+manifests -- no route to dl.k8s.io or any container registry from there
+-- so this exact sequence has not been executed end-to-end by me. The
+manifests themselves were validated by other means: every YAML file
+parses, every `configMapRef`/`secretRef`/PVC reference resolves to a
+resource that's actually defined, cross-checked with a script. Running
+the commands below for real, once, is what turns that into a true "I
+deployed this" rather than "I wrote and checked this.")
+
+## Create the cluster
+
+```bash
+cd k8s
+kind create cluster --name digital-twin --config kind-cluster-config.yaml
+```
+
+`kind-cluster-config.yaml` maps NodePorts 30080 (frontend) and 30081
+(Grafana) onto `localhost` -- without it, `kubectl get nodes -o wide`
+gives you an IP inside Docker's network that your browser can't reach.
 
 ## Build the images
 
 ```bash
+cd ..   # repo root
 docker build -f Dockerfile.backend -t digital-twin-backend:latest .
 docker build -t digital-twin-frontend:latest ./frontend
 
-# kind only:
-kind load docker-image digital-twin-backend:latest
-kind load docker-image digital-twin-frontend:latest
+kind load docker-image digital-twin-backend:latest --name digital-twin
+kind load docker-image digital-twin-frontend:latest --name digital-twin
+cd k8s
 ```
 
 ## Apply
@@ -57,13 +89,23 @@ kubectl rollout restart deployment/backend -n digital-twin
 
 ## Reach it
 
-```bash
-kubectl get nodes -o wide   # find a node IP
-# dashboard: http://<node-ip>:30080
-# grafana:   http://<node-ip>:30081  (default login admin/admin)
+With the `kind-cluster-config.yaml` port mappings above, these are reachable
+directly on your host, no port-forward needed:
+
+```
+dashboard:     http://localhost:30080
+grafana:       http://localhost:30081   (default login admin/admin)
 ```
 
-Or, without NodePort: `kubectl port-forward -n digital-twin svc/frontend 3000:80`.
+(If you skip the kind config or use minikube instead, fall back to
+`kubectl port-forward -n digital-twin svc/frontend 3000:80` and
+`kubectl port-forward -n digital-twin svc/grafana 3001:3000`.)
+
+## Tear down
+
+```bash
+kind delete cluster --name digital-twin
+```
 
 ## What this does and doesn't replace
 

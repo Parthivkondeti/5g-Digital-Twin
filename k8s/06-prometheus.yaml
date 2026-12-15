@@ -1,6 +1,7 @@
 # Same scrape config as docker/prometheus/prometheus.yml -- "backend:8000"
 # resolves via the backend Service's cluster DNS name exactly as it
-# resolves via Docker Compose's network alias.
+# resolves via Docker Compose's network alias. alert_rules.yml here is the
+# exact same file as docker/prometheus/alert_rules.yml, embedded.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -10,10 +11,86 @@ data:
   prometheus.yml: |
     global:
       scrape_interval: 15s
+    rule_files:
+      - "/etc/prometheus/alert_rules.yml"
+    alerting:
+      alertmanagers:
+        - static_configs:
+            - targets: ["alertmanager:9093"]
     scrape_configs:
       - job_name: "digital-twin-backend"
         static_configs:
           - targets: ["backend:8000"]
+  alert_rules.yml: |
+    # Real alert rules against the domain gauges defined in api/main.py
+    # (Phase 17). Thresholds are chosen against this project's own documented
+    # numbers, not arbitrary round numbers -- see the comment on each rule.
+    groups:
+      - name: digital-twin-network
+        rules:
+          - alert: HighPacketLoss
+            expr: digital_twin_network_packet_loss_percent > 15
+            for: 2m
+            labels:
+              severity: warning
+            annotations:
+              summary: "Packet loss above 15% for 2+ minutes"
+              description: >-
+                Observed/forecasted packet loss is {{ $value | printf "%.1f" }}%.
+                15% is just above the validated worst-case for predictive
+                optimization (13.08% +/- 0.11 across 5 seeds, see
+                validation/VALIDATION_REPORT.md Section F) -- crossing it means
+                the current allocation is doing worse than the strategy this
+                project recommends.
+
+          - alert: CriticalPacketLoss
+            expr: digital_twin_network_packet_loss_percent > 50
+            for: 1m
+            labels:
+              severity: critical
+            annotations:
+              summary: "Packet loss above 50% -- network severely degraded"
+              description: >-
+                Observed/forecasted packet loss is {{ $value | printf "%.1f" }}%.
+                This is closer to the fixed-allocation worst case (92.60%) than
+                to any adaptive strategy's worst case (<=17.12%) -- almost
+                certainly means resource allocation has failed or UPF capacity
+                is exhausted.
+
+          - alert: OptimizerInfeasible
+            expr: digital_twin_optimizer_feasible == 0
+            for: 1m
+            labels:
+              severity: warning
+            annotations:
+              summary: "Optimizer found no feasible configuration"
+              description: >-
+                The most recent optimization run could not find any candidate
+                UPF count satisfying the operator's latency/packet-loss
+                constraints at the current traffic level. This is the optimizer
+                correctly refusing to invent an answer (see README's "Optimizer
+                example") -- it means constraints need relaxing or capacity
+                needs adding, not that the optimizer is broken.
+
+          - alert: HighLatency
+            expr: digital_twin_network_latency_ms > 100
+            for: 2m
+            labels:
+              severity: warning
+            annotations:
+              summary: "Estimated latency above 100ms for 2+ minutes"
+              description: >-
+                Observed/forecasted latency is {{ $value | printf "%.1f" }}ms,
+                via the project's M/M/1 queueing model (digital_twin/optimizer.py).
+
+          - alert: BackendUnreachable
+            expr: up{job="digital-twin-backend"} == 0
+            for: 1m
+            labels:
+              severity: critical
+            annotations:
+              summary: "Prometheus cannot scrape the backend"
+              description: "The /metrics endpoint on backend:8000 has been unreachable for 1+ minutes."
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -49,6 +126,9 @@ spec:
             - name: config
               mountPath: /etc/prometheus/prometheus.yml
               subPath: prometheus.yml
+            - name: config
+              mountPath: /etc/prometheus/alert_rules.yml
+              subPath: alert_rules.yml
             - name: data
               mountPath: /prometheus
       volumes:
